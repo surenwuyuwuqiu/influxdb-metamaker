@@ -27,24 +27,24 @@ go build -o metamaker ./cmd/metamaker
    databases (avoid copying `_internal`):
 ```bash
 mkdir -p /work/recover
-rsync -a /path/to/origin/data/data/metric_db/ /work/recover/data/data/metric_db/
-rsync -a /path/to/origin/data/wal/metric_db/ /work/recover/data/wal/metric_db/
+rsync -a /path/to/origin/data/data/metric_db/ /path/to/recover/data/data/metric_db/
+rsync -a /path/to/origin/data/wal/metric_db/ /path/to/recover/data/wal/metric_db/
 ```
 3. Create the same DB/RP skeleton on the recovery node with correct retention
    `duration` (this creates a healthy meta to start from), then stop `influxd`.
 4. Run `inspect` and review C1~C5 output. Block if you see C2 or retention-risk
    groups.
 ```bash
-./metamaker inspect -data /work/recover/data/data -wal /work/recover/data/wal -meta /path/to/meta/meta.db -json inspect.json
+./metamaker inspect -data /path/to/recover/data/data -wal /path/to/recover/data/wal -meta /path/to/meta/meta.db -json inspect.json
 ```
 5. If `inspect` is clean, run `patch` to create `meta.rebuilt.db` (patch includes
    an internal verify and will refuse to write unsafe output):
 ```bash
-./metamaker patch -data /work/recover/data/data -wal /work/recover/data/wal -meta /path/to/meta/meta.db -out /work/recover/meta.rebuilt.db -db metric_db
+./metamaker patch -data /path/to/recover/data/data -wal /path/to/recover/data/wal -meta /path/to/meta/meta.db -out /path/to/recover/meta.rebuilt.db -db metric_db
 ```
 6. Run `verify` on the produced file (optional but recommended):
 ```bash
-./metamaker verify -meta /work/recover/meta.rebuilt.db -data /work/recover/data/data -wal /work/recover/data/wal
+./metamaker verify -meta /path/to/recover/meta.rebuilt.db -data /path/to/recover/data/data -wal /path/to/recover/data/wal
 ```
 7. Replace `meta.db` atomically on the stopped `influxd` host and start the
    service. Validate `SHOW SHARDS`, sample queries and logs for `error opening shard`.

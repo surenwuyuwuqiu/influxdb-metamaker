@@ -6,8 +6,9 @@
 
 # Test binary, build output
 *.test
-metamaker
-metamaker-linux
+/metamaker
+/metamaker-linux
+/metamaker-linux-amd64
 
 # Vendor
 vendor/
